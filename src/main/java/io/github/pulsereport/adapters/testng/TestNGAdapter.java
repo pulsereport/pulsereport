@@ -946,6 +946,12 @@ public class TestNGAdapter implements Adapter, ITestListener, ISuiteListener, II
      */
     @Override
     public void onTestSkipped(ITestResult result) {
+        // A test skipped before it started (e.g. its data provider failed) owns the setup that ran for it
+        PendingSetup setup = currentTestKey.get() == null ? pendingSetup.get() : null;
+        if (setup != null) {
+            pendingSetup.remove();
+            setup.attachTo(aggregator.getTestKey(result));
+        }
         aggregator.recordTestResult(result);
         mergeRestAssuredDataForTest(aggregator.getTestKey(result));
         clearRestAssuredTestContext();
