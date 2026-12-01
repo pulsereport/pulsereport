@@ -399,6 +399,7 @@ public class CucumberAdapter implements EventListener {
                 .metrics(metrics)
                 .artifacts(artifacts)
                 .adapter("Cucumber")
+                .metadata(CucumberStepContext.currentScenarioMetadata.get())
                 .build();
 
         URI featureUri = tc.getUri();

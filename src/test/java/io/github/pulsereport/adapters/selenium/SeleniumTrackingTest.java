@@ -8,6 +8,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.locks.ReentrantLock;
 
@@ -80,6 +81,10 @@ class SeleniumTrackingTest {
 
         List<String> labels() {
             return recordedLabels(key);
+        }
+
+        Map<String, String> details() {
+            return recordedMetadata(key);
         }
 
         TestRun enrich(TestRun run) {
@@ -708,6 +713,7 @@ class SeleniumTrackingTest {
         adapter.onTestSuccess(result);
 
         assertEquals(List.of("Selenium", "Chrome 131"), adapter.labels());
+        assertEquals(Map.of("Browser", "Chrome 131", "OS", "macOS"), adapter.details(), "shown with the test");
         TestRun run = adapter.enrich(TestRun.builder().id("r").name("run").startTime(Instant.now())
                 .status(TestStatus.PASSED).suites(List.of()).build());
         assertEquals("Chrome", run.getEnvironment().get("browser"));

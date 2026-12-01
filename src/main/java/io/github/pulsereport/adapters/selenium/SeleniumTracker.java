@@ -662,7 +662,7 @@ public final class SeleniumTracker {
         detectedBrowsers.clear();
     }
 
-    /** Marks the sink's test as a Selenium test and tags it with the browser. */
+    /** Marks the sink's test as a Selenium test and records the browser and OS it ran in. */
     static void label(CaptureBridge.Sink sink, Tracked t) {
         if (t == null) {
             return; // no driver: the adapter running the test names it (e.g. a manual step in an Appium test)
@@ -670,6 +670,11 @@ public final class SeleniumTracker {
         sink.markAdapter(t.adapter() != null ? t.adapter() : ADAPTER_NAME);
         if (t.browser() != null) {
             sink.addTag(t.browser().label());
+            // Shown with the test; a device's own details (its OS version) replace these below
+            sink.addMetadata("Browser", t.browser().label());
+            if (t.browser().platform() != null) {
+                sink.addMetadata("OS", t.browser().platform());
+            }
         }
         t.details().forEach(sink::addMetadata);
     }

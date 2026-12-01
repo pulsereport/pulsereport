@@ -41,11 +41,13 @@ Rich, interactive HTML reports for human consumption.
 - **Keyboard navigation**: `↑`/`↓` move between tests, `f` toggles failures only, `/` focuses search.
 - **Readable failures**: Exception name and message first, with framework stack frames collapsed and a copy button for the full trace.
 - **BDD steps**: Cucumber scenarios show Given/When/Then steps with status, data tables, doc strings and per-step attachments.
-- **Sub-steps**: Steps made of smaller steps (a Selenium `step(...)` and its browser actions, `@BeforeMethod`/`@After` hook steps and the calls inside them, browser actions inside a Gherkin step) are listed under their parent, expanded when something inside failed.
+- **Sub-steps**: Steps made of smaller steps (a Selenium `step(...)` and its browser actions, browser actions inside a Gherkin step) are listed under their parent, expanded when something inside failed.
+- **Setup and teardown**: Each TestNG configuration method or Cucumber hook is a collapsed section of its own, named after its annotation (**BeforeClass**, **BeforeMethod**, **AfterMethod**, **Before**, ...) and listing the steps it ran, like a Cucumber Background. A section that did not pass is open and shows its error. The method name and duration are in the section title's tooltip.
+- **Where it ran**: Under the test name, a mobile test shows its device, OS version and UDID, and a web test its browser and OS.
 - **Video sync**: Steps that happened during a recording get a "Play from here" button, and the player's timeline marks each step.
 - **Browser evidence**: Failed browser tests show the page URL and title under the error; HAR files are listed as a request table; console errors are highlighted and counted in the test header.
 - **HTTP exchanges**: REST-assured requests and responses side by side, with status, headers and pretty-printed JSON bodies.
-- **Screenshots and recordings**: Embedded inline; click a screenshot to enlarge it.
+- **Screenshots and recordings**: Embedded inline; click a screenshot to enlarge it. The video player takes the shape of the recording, so a phone recording gets a tall player. Screenshots and recordings have a download button, which shows a tick once the file is saved (a file on another server, or beside a report opened from disk, is handed to the browser instead).
 - **Light and dark themes**: Follows the operating system or browser theme, with a toggle in the top bar.
 - **Deep links**: The URL hash (`#t=<test id>`) opens a specific test.
 - **Responsive and printable**: Works on narrow screens; printing outputs every failure with its full stack trace.

@@ -1,8 +1,10 @@
 package io.github.pulsereport.adapters.cucumber;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import io.github.pulsereport.adapters.CaptureBridge;
@@ -48,6 +50,9 @@ public final class CucumberStepContext {
 
     /** Tags added while the current scenario runs (e.g. the browser it used). */
     static final ThreadLocal<Set<String>> currentScenarioTags = new ThreadLocal<>();
+
+    /** Where the current scenario ran (e.g. its browser), label to value. */
+    static final ThreadLocal<Map<String, String>> currentScenarioMetadata = new ThreadLocal<>();
 
     /** What a before-step hook captured, handed to the step that follows it. */
     private static final ThreadLocal<List<TestStep>> carriedChildren = new ThreadLocal<>();
@@ -110,6 +115,14 @@ public final class CucumberStepContext {
                 tags.add(tag);
             }
         }
+
+        @Override
+        public void addMetadata(String name, String value) {
+            Map<String, String> metadata = currentScenarioMetadata.get();
+            if (metadata != null && name != null && value != null) {
+                metadata.put(name, value);
+            }
+        }
     };
 
     /** Starts capturing for a scenario. */
@@ -117,6 +130,7 @@ public final class CucumberStepContext {
         currentScenarioArtifacts.set(new ArrayList<>());
         currentScenarioMetrics.set(new ArrayList<>());
         currentScenarioTags.set(new LinkedHashSet<>());
+        currentScenarioMetadata.set(new LinkedHashMap<>());
         carriedChildren.remove();
         carriedArtifacts.remove();
         carriedAssertions.remove();
@@ -129,6 +143,7 @@ public final class CucumberStepContext {
         currentScenarioArtifacts.remove();
         currentScenarioMetrics.remove();
         currentScenarioTags.remove();
+        currentScenarioMetadata.remove();
         carriedChildren.remove();
         carriedArtifacts.remove();
         carriedAssertions.remove();
