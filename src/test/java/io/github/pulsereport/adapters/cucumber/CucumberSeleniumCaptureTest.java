@@ -97,10 +97,12 @@ class CucumberSeleniumCaptureTest {
             sink.addStep(action);
             sink.addArtifact(shot);
             sink.addTag("Chrome 131");
+            sink.addMetadata("Browser", "Chrome 131");
 
             assertEquals(List.of(action), CucumberStepContext.endStep());
             assertEquals(List.of(shot), CucumberStepContext.currentStepArtifacts.get());
             assertTrue(CucumberStepContext.currentScenarioTags.get().contains("Chrome 131"));
+            assertEquals("Chrome 131", CucumberStepContext.currentScenarioMetadata.get().get("Browser"));
         } finally {
             CucumberStepContext.endScenario();
             CucumberStepContext.currentStepArtifacts.remove();

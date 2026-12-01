@@ -276,7 +276,7 @@ public class WebTest {
     @BeforeMethod
     public void setUp() {
         driver = adapter.track(new ChromeDriver());
-        driver.get("https://example.com/login");      // shown in the test's "@BeforeMethod setUp" step
+        driver.get("https://example.com/login");      // shown in the test's "BeforeMethod" section
     }
 
     @Test
@@ -307,9 +307,11 @@ What gets recorded:
   closed windows, each with its element, locator, URL change and duration. Actions inside
   `step(...)` become that step's sub-steps; nested `step(...)` calls keep their own sub-steps.
 - **Configuration methods**: actions in `@BeforeMethod`/`@AfterMethod` (and class, test, suite and
-  group configuration methods) appear as a step of the test named after the method, with the
-  annotation as its keyword (`@BeforeMethod setUp`, `@AfterClass closeBrowser`). A failed
+  group configuration methods) appear in a collapsed section of the test, named after the
+  annotation (**BeforeMethod**, **AfterClass**); the method name is in the section's tooltip. A failed
   configuration method keeps its steps, screenshot and page details, so a skipped test shows why.
+  In the JSON report each one is a step of the test with the annotation as its keyword
+  (`@BeforeMethod setUp`).
 - **Failures**: when a test fails because an element was never found, the report adds a failed
   "Find element By.id: …" step; when a `WebDriverWait` timed out on a lookup, a "Wait for By.id: …"
   step. Failed tests also get a screenshot, the page URL, title and window size, browser console
@@ -317,8 +319,8 @@ What gets recorded:
 - **Page load times**: every navigation that loads a new document records `page.load.time` and
   `page.ttfb` metrics, labelled with the URL. Single-page-app route changes are not counted.
 - **Browser**: name, version and platform are read from the driver's capabilities and shown in
-  the run metadata (all browsers, for cross-browser runs) and as a tag on each test, e.g.
-  `Chrome 131`.
+  the run metadata (all browsers, for cross-browser runs). Each test shows its browser and OS
+  under its name and in its Details, and keeps the browser as a tag, e.g. `Chrome 131`.
 - **Sensitive data**: typed text is masked for password, one-time-code and card fields, and for
   fields whose name, id or label looks sensitive (`password`, `token`, `otp`, `pin`, `cvv`, plus
   `pulsereport.maskBody.fields`). Credentials and sensitive query parameters (`token`, `code`,
@@ -518,8 +520,8 @@ public class MobileTest {
   `pulsereport.selenium.maskInputs`.
 - A failed step gets a screenshot; when the test fails, the page source is
   attached as well. `MobileDriverHolder` is not needed with a tracked driver.
-- Each test is tagged `Appium` and lists its device, OS version and app in its
-  Details; the report header shows only the platform.
+- Each test shows its device, OS version and UDID under its name, and lists them with the
+  app in its Details; the report's top bar shows only the platform.
 - Set `pulsereport.screenshots.mode=all` for a screenshot after every step
   (the default, `failed`, takes them only for failed steps).
 - `appium.log(...)`, `appium.warn(...)` and `appium.error(...)` write log lines into the
@@ -648,8 +650,8 @@ adapter.captureCrashReport("testLogin", "crash.log", crashLog);
 #### Session Metadata (Device per Test)
 
 Tests in one run can use different devices, so the report header shows only the
-platform (`Android`, `iOS`, or `Android, iOS`). The device, OS version, UDID, app
-and automation name are listed in each test's **Details**.
+platform (`Android`, `iOS`, or `Android, iOS`). The device, OS version and UDID are shown
+under each test's name; those, the app and the automation name are listed in its **Details**.
 
 With `createDriver` or `trackDriver` this happens automatically. With a driver
 you create yourself and don't track, record it after creating the driver; it applies to every test that
@@ -772,10 +774,10 @@ Every exchange (and every artifact or metric added by hand) goes to whatever is 
 | Call made in | Lands in |
 |---|---|
 | A `@Test` method | A step of its own, e.g. **GET /users/1**, holding the request and response |
-| `@BeforeMethod` / `@BeforeClass` | A call step inside the method's **@BeforeMethod** / **@BeforeClass** step, on the next test |
-| `@AfterMethod` | A call step inside the **@AfterMethod** step, on the test that just finished |
+| `@BeforeMethod` / `@BeforeClass` | A call step inside the method's **BeforeMethod** / **BeforeClass** section, on the next test |
+| `@AfterMethod` | A call step inside the **AfterMethod** section, on the test that just finished |
 | A Cucumber step | That step (the Gherkin step already names the action) |
-| A Cucumber `@Before` / `@After` hook | The hook's **@Before** / **@After** step on the scenario |
+| A Cucumber `@Before` / `@After` hook | The hook's **Before** / **After** section on the scenario |
 | A Cucumber `@BeforeStep` / `@AfterStep` hook | The step that follows / the step it followed |
 
 In TestNG tests, the response checks and assertions made after a call are listed with that call, so each request shows what was verified about it.
@@ -1046,10 +1048,10 @@ The TestNG adapter captures assertions too, so this works the same in TestNG, Se
 | Assertion made in | Listed under |
 | --- | --- |
 | A Cucumber step | That step |
-| A Cucumber `@Before` / `@After` hook | The hook's **@Before** / **@After** step |
+| A Cucumber `@Before` / `@After` hook | The hook's **Before** / **After** section |
 | A Cucumber `@BeforeStep` / `@AfterStep` hook | The step that follows / the step it followed |
 | A TestNG `@Test` method | The step it followed: the last browser action, REST call, mobile step or `step(...)` before it. Assertions made before any step go to the test's **Assertions** section |
-| TestNG `@BeforeMethod` / `@AfterMethod` (and the other configuration methods) | The call or action it followed inside the method's **@BeforeMethod** / **@AfterMethod** step, else that step |
+| TestNG `@BeforeMethod` / `@AfterMethod` (and the other configuration methods) | The call or action it followed inside the method's **BeforeMethod** / **AfterMethod** section, else that section |
 | Inside `SeleniumTracker.step("…", () -> …)` / `adapter.step(…)` | That step |
 
 **Supported libraries:**
@@ -1174,8 +1176,8 @@ HTTP request/response artifacts captured by the REST-assured filter are automati
 ### Combining with Selenium
 
 Track the driver with `SeleniumTracker` (no TestNG needed). Browser actions in a step
-definition become sub-steps of that Gherkin step, actions in `@Before`/`@After` hooks become
-"@Before"/"@After" steps named after the hook method, and a failing step gets the failed lookup, a screenshot and the page
+definition become sub-steps of that Gherkin step, actions in `@Before`/`@After` hooks are listed in
+"Before"/"After" sections of the scenario, and a failing step gets the failed lookup, a screenshot and the page
 details:
 
 ```java

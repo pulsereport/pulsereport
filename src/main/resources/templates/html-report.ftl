@@ -350,6 +350,21 @@
             color: var(--ink);
         }
 
+        /* A download in progress */
+        .is-busy {
+            cursor: progress;
+        }
+
+        .is-busy .ic {
+            animation: pr-busy 0.6s ease-in-out infinite alternate;
+        }
+
+        @keyframes pr-busy {
+            to {
+                opacity: 0.25;
+            }
+        }
+
         .ghost.ok {
             color: var(--pass);
         }
@@ -884,11 +899,37 @@
             overflow-wrap: anywhere;
         }
 
+        /* The duration keeps its place at the end of the first line; a long location wraps under the name */
+        .d-title {
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+            font-size: 12px;
+            color: var(--ink-muted);
+        }
+
+        .d-name {
+            display: flex;
+            flex: 1;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: 2px 12px;
+            min-width: 0;
+        }
+
+        .d-title h2 {
+            color: var(--ink);
+        }
+
+        .d-title .d-dur {
+            flex: none;
+        }
+
         .d-meta {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
-            gap: 6px 16px;
+            gap: 6px 8px;
             margin-top: 8px;
             font-size: 12px;
             color: var(--ink-muted);
@@ -900,10 +941,17 @@
             height: 20px;
             padding: 0 8px;
             border-radius: 999px;
+            border: 1px solid var(--border-strong);
             background: var(--sunken);
             font-size: 11px;
             font-weight: 500;
             color: var(--ink);
+        }
+
+        .pill .ic {
+            width: 12px;
+            height: 12px;
+            margin-right: 5px;
         }
 
         button.pill {
@@ -937,6 +985,12 @@
             border-radius: 999px;
             font: 11px var(--font-mono);
             color: var(--ink-muted);
+        }
+
+        .tag .ic {
+            width: 11px;
+            height: 11px;
+            margin-right: 5px;
         }
 
         .section {
@@ -1091,6 +1145,10 @@
         .step.is-log {
             padding-top: 3px;
             padding-bottom: 3px;
+        }
+
+        .step.is-log .kw {
+            text-align: center;
         }
 
         .step.is-log .glyph {
@@ -1314,8 +1372,24 @@
             overflow-wrap: anywhere;
         }
 
-        .bg {
+        .steps-panel {
+            padding: 5px;
+        }
+
+        /* Before / Background / After: a divider on the side that faces other steps */
+        .bg:not(:last-child) {
             border-bottom: 1px solid var(--border);
+        }
+
+        .steps + .bg {
+            border-top: 1px solid var(--border);
+        }
+
+        /* What a setup or teardown method left besides its steps: its error, checks, screenshots */
+        .bg-extra {
+            display: grid;
+            gap: 10px;
+            padding: 6px 16px 10px;
         }
 
         .bg > summary {
@@ -1918,9 +1992,23 @@
         .car-meta {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 4px;
             min-width: 0;
             font-size: 12.5px;
+        }
+
+        .car-count:empty {
+            display: none;
+        }
+
+        /* Position and "Failure" at the image's left edge; its name and the buttons at its right */
+        .car-live {
+            flex: 1;
+        }
+
+        .car-cap {
+            margin-left: auto;
+            text-align: right;
         }
 
         .car-count {
@@ -1940,7 +2028,6 @@
         }
 
         .car-meta .ghost.goto {
-            margin-left: -8px;
             color: var(--accent-ink);
         }
 
@@ -2102,8 +2189,12 @@
             gap: 14px;
         }
 
+        /* As wide as its recording is at 480px tall, but never too narrow for the controls */
         .player {
+            container-type: inline-size;
             display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            width: min(100%, max(280px, calc(480px * var(--ar, 1.6))));
             overflow: hidden;
             border: 1px solid var(--border);
             border-radius: var(--radius);
@@ -2131,7 +2222,7 @@
         .pl-screen video {
             display: block;
             width: 100%;
-            max-height: 480px;
+            aspect-ratio: var(--ar, 1.6);
         }
 
         .pl-big {
@@ -2197,9 +2288,30 @@
             color: var(--ink);
         }
 
+        .pl-btn.ok {
+            color: var(--pass);
+        }
+
         .pl-rate-wrap {
             position: relative;
             flex: none;
+        }
+
+        /* A phone's recording is too narrow for one row: the seek bar gets a row of its own */
+        @container (max-width: 400px) {
+            .pl-bar {
+                flex-wrap: wrap;
+            }
+
+            .pl-bar > .pl-seek,
+            .pl-bar > .pl-track {
+                order: -1;
+                flex-basis: 100%;
+            }
+
+            .pl-rate-wrap {
+                margin-left: auto;
+            }
         }
 
         /* Wide enough for "1.5×" so the seek bar never shifts */
@@ -2376,7 +2488,7 @@
             inset: 0;
             width: 100%;
             height: 100%;
-            max-height: none;
+            aspect-ratio: auto;
             object-fit: contain;
         }
 
@@ -2693,6 +2805,25 @@
 
         .is-expanded .ghost {
             color: rgb(255 255 255 / 0.7);
+        }
+
+        .is-expanded .ghost.ok {
+            color: #5bbf73;
+        }
+
+        /* Go to step, download and close read as one set */
+        .is-expanded .car-meta .ghost,
+        .is-expanded .car-meta .side-btn {
+            width: 28px;
+            height: 28px;
+            margin: -4px 0;
+            border-radius: var(--radius);
+        }
+
+        .is-expanded .car-meta .ic {
+            width: 20px;
+            height: 20px;
+            stroke-width: 2;
         }
 
         .is-expanded .ghost:hover {
@@ -3151,6 +3282,18 @@
             <rect fill="currentColor" x="6.5" y="5" width="3.5" height="14" rx="1"/>
             <rect fill="currentColor" x="14" y="5" width="3.5" height="14" rx="1"/>
         </svg>
+        <svg data-i="android" class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4 18a8 8 0 0 1 16 0zM7.500 6.500l2 3.500M16.500 6.500l-2 3.500M9 14.500h.01M15 14.500h.01"/>
+        </svg>
+        <svg data-i="apple" class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M12 7.500c-1.300-1-3-1.300-4.500-.500C5.800 7.900 5 9.900 5 12c0 3.500 2.200 8 4.500 8 1 0 1.500-.600 2.500-.600s1.500.600 2.500.600c1.700 0 3.300-2.400 4.100-5-1.500-.600-2.400-1.900-2.400-3.500 0-1.400.700-2.600 1.900-3.300-1.400-1.500-3.900-1.900-6.100-.700zM12 7.500c0-2 1.200-3.600 3.200-4"/>
+        </svg>
+        <svg data-i="tag" class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M3 3h9l8.600 8.600a2 2 0 0 1 0 2.800l-6.200 6.200a2 2 0 0 1-2.800 0L3 12zM7.500 7.500h.01"/>
+        </svg>
+        <svg data-i="download" class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>
+        </svg>
         <svg data-i="expand" class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>
         </svg>
@@ -3328,6 +3471,44 @@
                 return btn;
             }
 
+            // Downloads a file and shows that it did: the icon pulses while the file is read and turns into a
+            // tick once it is saved. A file the page may not read (on another site, or beside a report opened
+            // from disk) is handed to the browser, which saves it or opens it in a new tab.
+            function saveButton(cls, label, file) {
+                const btn = h('button', { type: 'button', class: cls, 'data-tip': 'Download', 'aria-label': label }, icon('download'));
+                let timer = 0;
+                const set = (name, text, ok) => {
+                    btn.replaceChildren(icon(name));
+                    btn.classList.toggle('ok', ok);
+                    btn.dataset.tip = text;
+                    refreshTip(btn);
+                };
+                const hand = (href, name, target) => h('a', { href, download: name, target, rel: 'noopener noreferrer' }).click();
+                btn.addEventListener('click', async () => {
+                    if (btn.classList.contains('is-busy')) return;
+                    const { src, name } = file();
+                    clearTimeout(timer);
+                    btn.classList.add('is-busy');
+                    set('download', 'Downloading…', false);
+                    let ok = true;
+                    try {
+                        const res = await fetch(src);
+                        if (!res.ok) throw new Error(res.statusText);
+                        const url = URL.createObjectURL(await res.blob());
+                        hand(url, name);
+                        setTimeout(() => URL.revokeObjectURL(url), 60000);
+                    } catch {
+                        ok = false;
+                        hand(src, name, '_blank');
+                    }
+                    btn.classList.remove('is-busy');
+                    set(ok ? 'check' : 'download', ok ? 'Downloaded' : 'Download', ok);
+                    if (ok) announce(`Downloaded ${name}`);
+                    timer = setTimeout(() => set('download', 'Download', false), 2000);
+                });
+                return btn;
+            }
+
             function safeUrl(u) {
                 if (!u) return null;
                 const s = String(u).trim();
@@ -3453,15 +3634,12 @@
                 return [...(tc.artifacts || []), ...testSteps(tc).flatMap(s => s.artifacts || [])];
             }
 
-            // Newer reports name the adapter; older ones are inferred from what the test captured.
-            function adapterOf(tc) {
-                if (tc.adapter) return tc.adapter;
-                if (tc.bddType) return 'Cucumber';
-                const arts = allArtifacts(tc);
-                if (arts.some(isHttp)) return 'REST-assured';
-                if (arts.some(a => isImage(a) || isVideo(a)))
-                    return /appium/i.test(tc.className || '') || RUN.environment?.['mobile.platform'] ? 'Appium' : 'Selenium';
-                return 'TestNG';
+            // Where the test ran: a mobile test's device, OS and UDID, each marked with the OS; a web test's browser and OS
+            function ranOn(tc) {
+                const m = tc.metadata || {};
+                const os = /android/i.test(m.OS || '') ? 'android' : /ios|ipados/i.test(m.OS || '') ? 'apple' : null;
+                const pill = (v, ic) => v && h('span', { class: 'pill' }, ic && icon(ic), v);
+                return (m.Device ? [m.Device, m.OS, m.UDID].map(v => pill(v, os)) : [pill(m.Browser), pill(m.OS)]).filter(Boolean);
             }
 
             function locationOf(tc, suite) {
@@ -3960,35 +4138,45 @@
                 const tags = tc.tags || [];
                 const errLogs = allArtifacts(tc).filter(a => isLog(a) && a.content && logLines(a).errors);
                 const errs = errLogs.reduce((n, a) => n + logLines(a).errors, 0);
+                const meta = [
+                    ranOn(tc),
+                    tc.retryCount ? h('span', null, `Retried ${tc.retryCount}×`) : null,
+                    errs
+                        ? h(
+                                'button',
+                                {
+                                    type: 'button',
+                                    class: 'pill pill-err',
+                                    'data-tip': errLogs.length > 1 ? 'Show the first log with errors' : 'Show the log',
+                                    onclick: () => revealLog(errLogs[0])
+                                },
+                                `${errs} console ${errs === 1 ? 'error' : 'errors'}`
+                            )
+                        : null
+                ]
+                    .flat()
+                    .filter(Boolean);
                 return h(
                     'header',
                     { class: 'd-head' },
-                    h('h2', null, h('span', { class: 'sr-only' }, `${s.label}: `), tc.name),
+                    // One line: the name, where the test is, and how long it took at the end
                     h(
                         'div',
-                        { class: 'd-meta' },
-                        h('span', { class: 'pill' }, adapterOf(tc)),
-                        h('span', { class: 'mono' }, locationOf(tc, suite)),
-                        h('span', { class: 'mono' }, fmtDur(tc.duration)),
-                        tc.retryCount ? h('span', null, `Retried ${tc.retryCount}×`) : null,
-                        errs
-                            ? h(
-                                    'button',
-                                    {
-                                        type: 'button',
-                                        class: 'pill pill-err',
-                                        'data-tip': errLogs.length > 1 ? 'Show the first log with errors' : 'Show the log',
-                                        onclick: () => revealLog(errLogs[0])
-                                    },
-                                    `${errs} console ${errs === 1 ? 'error' : 'errors'}`
-                                )
-                            : null
+                        { class: 'd-title' },
+                        h(
+                            'div',
+                            { class: 'd-name' },
+                            h('h2', null, h('span', { class: 'sr-only' }, `${s.label}: `), tc.name),
+                            h('span', { class: 'mono' }, locationOf(tc, suite))
+                        ),
+                        h('span', { class: 'mono d-dur' }, fmtDur(tc.duration))
                     ),
+                    meta.length ? h('div', { class: 'd-meta' }, meta) : null,
                     tags.length
                         ? h(
                                 'div',
                                 { class: 'tags' },
-                                tags.map(t => h('span', { class: 'tag' }, t))
+                                tags.map(t => h('span', { class: 'tag' }, icon('tag'), t))
                             )
                         : null
                 );
@@ -4113,43 +4301,65 @@
             }
 
             // ---------- Steps ----------
-            // Hook keywords (@BeforeMethod...) outgrow the Gherkin keyword column, so the whole list widens to keep names aligned
+            // The keyword column fits the list, and the whole list shares one width so names stay aligned.
+            // Hook keywords (@BeforeMethod...) outgrow the Gherkin column; Info/Warn/Error labels alone need less
+            // (their widths in em of the label's font).
+            const LOG_W = { info: 1.9, warn: 2.55, error: 2.4 };
+
             function kwStyle(list) {
                 const n = Math.max(0, ...list.map(s => (s.keyword || '').trim().length));
-                return n > 5 ? `--kw-w: ${n}ch` : null;
+                if (n > 5) return `--kw-w: ${n}ch`;
+                const logsOnly = list.every(s => !(s.keyword || '').trim() || logLevel(s));
+                return logsOnly ? `--kw-w: ${Math.max(0, ...list.map(s => LOG_W[logLevel(s)] || 0))}em` : null;
+            }
+
+            // @BeforeMethod, @After...; Setup/Teardown in reports from older versions
+            function hookSide(s) {
+                const m = /^(?:(setup|@before\w*)|teardown|@after\w*)$/i.exec((s.keyword || '').trim());
+                return m ? (m[1] ? 'before' : 'after') : null;
             }
 
             function renderSteps(tc, sync) {
                 const bg = tc.backgroundSteps || [],
-                    steps = tc.steps || [];
-                if (!bg.length && !steps.length) return null;
+                    all = tc.steps || [];
+                if (!bg.length && !all.length) return null;
                 // errors: messages already shown by an enclosing step, so sub-steps don't repeat them
                 const ctx = { testError: tc.errorMessage, errors: [], sync, kw: true };
-                const panel = h('div', { class: 'panel' });
-                if (bg.length) {
-                    const bgOk = bg.every(s => s.status === 'PASSED');
-                    const label = `Background, ${bg.length} ${bg.length === 1 ? 'step' : 'steps'}${bgOk ? ' passed' : ''}`;
-                    panel.append(
-                        h(
-                            'details',
-                            { class: 'dz bg', open: !bgOk },
-                            h('summary', null, label),
-                            h(
-                                'ol',
-                                { class: 'steps', style: kwStyle(bg) },
-                                bg.map(s => stepEl(s, ctx))
-                            )
-                        )
+                const steps = all.filter(s => !hookSide(s));
+                // A collapsed section of its own, open when something in it didn't pass
+                const fold = (title, list, ok, extra) => {
+                    const n = list.length;
+                    const count = n ? `, ${n} ${n === 1 ? 'step' : 'steps'}` : '';
+                    return h(
+                        'details',
+                        { class: 'dz bg', open: !ok },
+                        h('summary', null, `${title}${count}${ok ? ' passed' : ''}`),
+                        n ? h('ol', { class: 'steps', style: kwStyle(list) }, list.map(s => stepEl(s, ctx))) : null,
+                        extra?.length ? h('div', { class: 'bg-extra' }, extra) : null
                     );
-                }
-                if (steps.length)
-                    panel.append(
-                        h(
-                            'ol',
-                            { class: 'steps', style: kwStyle(steps) },
-                            steps.map(s => stepEl(s, ctx))
-                        )
-                    );
+                };
+                // A setup or teardown method: named after its annotation, with the steps it ran and what it left
+                const hook = s => {
+                    const arts = s.artifacts || [];
+                    const el = fold((s.keyword || '').trim().replace(/^@/, ''), s.children || [], s.status === 'PASSED', [
+                        s.errorMessage && s.errorMessage !== tc.errorMessage ? h('pre', { class: 'step-err' }, s.errorMessage) : null,
+                        assertionList(s.assertions || []),
+                        pairExchanges(arts).map(exchangeDetails),
+                        stepShots(arts),
+                        renderVideos(arts),
+                        renderFiles(arts)
+                    ].flat().filter(Boolean));
+                    el.querySelector('summary').dataset.tip = [s.name, s.duration ? fmtDur(s.duration) : ''].filter(Boolean).join('\n');
+                    stepEls.set(s, el);
+                    return el;
+                };
+                const panel = h('div', { class: 'panel steps-panel' });
+                panel.append(
+                    ...all.filter(s => hookSide(s) === 'before').map(hook),
+                    ...(bg.length ? [fold('Background', bg, bg.every(s => s.status === 'PASSED'))] : []),
+                    ...(steps.length ? [h('ol', { class: 'steps', style: kwStyle(steps) }, steps.map(s => stepEl(s, ctx)))] : []),
+                    ...all.filter(s => hookSide(s) === 'after').map(hook)
+                );
                 return panel;
             }
 
@@ -4191,8 +4401,7 @@
                     return line;
                 }
                 const failed = s.status === 'FAILED';
-                // @BeforeMethod, @After...; Setup/Teardown in reports from older versions
-                const hook = /^(setup|teardown|@(before|after)\w*)$/i.test((s.keyword || '').trim());
+                const hook = !!hookSide(s);
                 const arts = s.artifacts || [];
                 const kids = s.children || [];
                 const own = stepShotBtn(arts);
@@ -4943,6 +5152,10 @@
                     },
                     icon('jump')
                 );
+                const save = saveButton('ghost save', 'Download screenshot', () => ({
+                    src: items[idx].src,
+                    name: items[idx].name || 'screenshot'
+                }));
 
                 const thumbs = items.map((it, i) =>
                     h(
@@ -4972,7 +5185,7 @@
                         tabindex: '-1'
                     },
                     // Caption row on top (with close when expanded), aligned to the image and arrow columns
-                    h('div', { class: 'car-head' }, h('div', { class: 'car-meta' }, live, goStep, close)),
+                    h('div', { class: 'car-head' }, h('div', { class: 'car-meta' }, live, goStep, save, close)),
                     stage,
                     strip
                 );
@@ -5214,12 +5427,17 @@
                 // Safari moves focus to the player on mouse press, which would close the menu before the click lands
                 rateWrap.addEventListener('mousedown', e => e.preventDefault());
                 const fsBtn = h('button', { type: 'button', class: 'pl-btn', 'aria-label': 'Full screen' }, icon('expand'));
+                const save = saveButton('pl-btn', 'Download recording', () => ({ src, name }));
                 const root = h(
                     'div',
                     { class: 'player', role: 'group', 'aria-label': `Recording ${name}`, tabindex: '0' },
                     screen,
-                    h('div', { class: 'pl-bar' }, playBtn, time, track, rateWrap, fsBtn)
+                    h('div', { class: 'pl-bar' }, playBtn, time, track, rateWrap, save, fsBtn)
                 );
+                // The player takes the recording's shape (a phone's is tall), so no bars show beside it
+                video.addEventListener('loadedmetadata', () => {
+                    if (video.videoWidth && video.videoHeight) root.style.setProperty('--ar', video.videoWidth / video.videoHeight);
+                });
 
                 const dur = () => (Number.isFinite(video.duration) ? video.duration : 0);
                 const toggle = () => (video.paused ? video.play().catch(() => {}) : video.pause());
