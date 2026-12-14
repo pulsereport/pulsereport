@@ -578,7 +578,6 @@
             background: var(--border);
             cursor: col-resize;
             touch-action: none;
-            transition: background-color 0.12s, box-shadow 0.12s;
         }
 
         /* Widen the hit area beyond the 1px line */
